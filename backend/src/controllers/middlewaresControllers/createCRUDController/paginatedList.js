@@ -47,7 +47,7 @@ const paginatedList = async (Model, req, res) => {
     removed: false,
     ...filterCondition,
     ...fields,
-  });
+  }).collation({ locale: 'en', strength: 2 });
   // Resolving both promises
   const [result, count] = await Promise.all([resultsPromise, countPromise]);
 
