@@ -4,6 +4,7 @@ const paginatedList = async (Model, req, res) => {
   const skip = page * limit - limit;
 
   const { sortBy = 'enabled', sortValue = -1, filter, equal } = req.query;
+  const sortDirection = sortValue === '1' || sortValue === 1 ? 1 : -1;
 
   const fieldsArray = req.query.fields ? req.query.fields.split(',') : [];
 
@@ -36,7 +37,8 @@ const paginatedList = async (Model, req, res) => {
   })
     .skip(skip)
     .limit(limit)
-    .sort({ [sortBy]: sortValue })
+    .sort({ [sortBy]: sortDirection })
+    .collation({ locale: 'en', strength: 2 })
     .populate()
     .exec();
 
