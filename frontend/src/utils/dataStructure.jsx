@@ -175,6 +175,7 @@ export function dataForTable({ fields, translate, moneyFormatter, dateFormat }) 
       country: {
         title: field.label ? translate(field.label) : translate(key),
         dataIndex: keyIndex,
+        sorter: true,
         render: (_, record) => {
           const selectedCountry = countryList.find((obj) => obj.value === record[key]);
 
@@ -191,6 +192,7 @@ export function dataForTable({ fields, translate, moneyFormatter, dateFormat }) 
     const defaultComponent = {
       title: field.label ? translate(field.label) : translate(key),
       dataIndex: keyIndex,
+      sorter: true,
     };
 
     const type = field.type;

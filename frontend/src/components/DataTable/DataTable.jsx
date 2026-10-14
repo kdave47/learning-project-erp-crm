@@ -152,8 +152,12 @@ export default function DataTable({ config, extra = [] }) {
 
   const dispatch = useDispatch();
 
-  const handelDataTableLoad = useCallback((pagination) => {
-    const options = { page: pagination.current || 1, items: pagination.pageSize || 10 };
+  const handelDataTableLoad = useCallback((pagination, filters, sorter) => {
+    const options = { page: pagination?.current || 1, items: pagination?.pageSize || 10 };
+    if (sorter?.order) {
+      options.sortBy = Array.isArray(sorter.field) ? sorter.field.join('.') : sorter.field;
+      options.sortValue = sorter.order === 'ascend' ? 1 : -1;
+    }
     dispatch(crud.list({ entity, options }));
   }, []);
 
