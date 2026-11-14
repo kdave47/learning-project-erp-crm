@@ -7,6 +7,7 @@ const NotFound = lazy(() => import('@/pages/NotFound.jsx'));
 
 
 const Customer = lazy(() => import('@/pages/Customer'));
+const CustomerRead = lazy(() => import('@/pages/Customer/CustomerRead'));
 const Invoice = lazy(() => import('@/pages/Invoice'));
 const InvoiceCreate = lazy(() => import('@/pages/Invoice/InvoiceCreate'));
 
@@ -47,6 +48,10 @@ let routes = {
     {
       path: '/customer',
       element: <Customer />,
+    },
+    {
+      path: '/customer/read/:id',
+      element: <CustomerRead />,
     },
 
     {
