@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import {
   EyeOutlined,
@@ -8,6 +9,7 @@ import {
   RedoOutlined,
   ArrowRightOutlined,
   ArrowLeftOutlined,
+  UserOutlined,
 } from '@ant-design/icons';
 import { Dropdown, Table, Button, Input } from 'antd';
 import { PageHeader } from '@ant-design/pro-layout';
@@ -46,6 +48,7 @@ export default function DataTable({ config, extra = [] }) {
   const translate = useLanguage();
   const { moneyFormatter } = useMoney();
   const { dateFormat } = useDate();
+  const navigate = useNavigate();
 
   const items = [
     {
@@ -53,6 +56,15 @@ export default function DataTable({ config, extra = [] }) {
       key: 'read',
       icon: <EyeOutlined />,
     },
+    ...(entity === 'client'
+      ? [
+          {
+            label: translate('Customer 360 Profile') || 'Customer 360 Profile',
+            key: 'customerProfile',
+            icon: <UserOutlined />,
+          },
+        ]
+      : []),
     {
       label: translate('Edit'),
       key: 'edit',
@@ -98,7 +110,9 @@ export default function DataTable({ config, extra = [] }) {
 
   let dispatchColumns = [];
   if (fields) {
-    dispatchColumns = [...dataForTable({ fields, translate, moneyFormatter, dateFormat })];
+    dispatchColumns = [
+      ...dataForTable({ fields, translate, moneyFormatter, dateFormat, entity }),
+    ];
   } else {
     dispatchColumns = [...dataTableColumns];
   }
@@ -117,6 +131,9 @@ export default function DataTable({ config, extra = [] }) {
               switch (key) {
                 case 'read':
                   handleRead(record);
+                  break;
+                case 'customerProfile':
+                  navigate(`/customer/read/${record._id}`);
                   break;
                 case 'edit':
                   handleEdit(record);

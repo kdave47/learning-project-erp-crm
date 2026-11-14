@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { Link } from 'react-router-dom';
 import { Switch, Tag } from 'antd';
 import { CloseOutlined, CheckOutlined } from '@ant-design/icons';
 import { countryList } from '@/utils/countryList';
@@ -20,7 +21,7 @@ export const dataForRead = ({ fields, translate }) => {
   return columns;
 };
 
-export function dataForTable({ fields, translate, moneyFormatter, dateFormat }) {
+export function dataForTable({ fields, translate, moneyFormatter, dateFormat, entity }) {
   let columns = [];
 
   Object.keys(fields).forEach((key) => {
@@ -193,6 +194,18 @@ export function dataForTable({ fields, translate, moneyFormatter, dateFormat }) 
       title: field.label ? translate(field.label) : translate(key),
       dataIndex: keyIndex,
       sorter: true,
+      ...(entity === 'client' && key === 'name'
+        ? {
+            render: (text, record) => (
+              <Link
+                to={`/customer/read/${record._id}`}
+                style={{ fontWeight: 600, color: '#1890ff' }}
+              >
+                {text}
+              </Link>
+            ),
+          }
+        : {}),
     };
 
     const type = field.type;
