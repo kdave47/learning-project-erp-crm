@@ -1,0 +1,13 @@
+services:
+  playwright-tests:
+    image: mcr.microsoft.com/playwright:v1.65.2-noble
+    working_dir: /work
+    network_mode: "host"
+    ipc: host
+    environment:
+      - DOCKER=true
+      - BASE_URL=${BASE_URL:-http://localhost:3000}
+      - API_URL=${API_URL:-http://localhost:8888}
+    volumes:
+      - .:/work
+    command: npx playwright test

@@ -4,7 +4,21 @@
 > joining the repo. This is the single source of truth — `CLAUDE.md` just points here.
 > Auto-loaded each session so context survives between conversations.
 > Ask me to revise any section; keep it current or it becomes a liability.
-> **Last updated:** 2026-09-21
+> **Last updated:** 2026-11-17
+
+---
+
+## 0. Refresh protocol
+
+When the user says **"refresh your memory"**:
+1. Re-read this file in full.
+2. Run `git log --since=<Last updated date> --oneline`, `git branch -a`, and `git status`
+   to catch anything this doc doesn't know about yet (commits, branches, untracked plan docs).
+3. Reply with a short recap: what the project is, what's been built on top (§5), what's
+   in flight (§6), and **any drift** between this doc and the repo.
+4. If there's drift, offer to patch this file. Don't edit it silently.
+
+Git is the ground truth; this file is the explanation of it.
 
 ---
 
@@ -118,12 +132,34 @@ references left behind, so neither half would start. Fixed:
 | `backend/package.json` | `html-pdf` out, `puppeteer` in |
 | `backend/.nvmrc`, `frontend/.nvmrc` | Pin Node 20 |
 
+Note: these fixes landed in commit `a4465503`, whose message ("Removed upselling…") undersells
+it. It's actually the startup-fix commit and also adds this file.
+
+### Built on top
+
+| When | What | Where |
+|---|---|---|
+| 2026-09-21 · PR #1 `chore/remove-enterprise-upsell` | Removed the "Try Enterprise Version" header button (`UpgradeButton.jsx` deleted) and upstream marketing links on the About page. **Why:** a portfolio fork shouldn't advertise upstream's paid product. | `frontend/src/apps/Header/`, `frontend/src/pages/About.jsx` |
+
 Machine-level (outside repo): Homebrew `node@20` + `fnm`, `~/.zshrc` fnm hook
 (backup at `~/.zshrc.bak-20260921-155949`), Docker container `idurar-mongo`.
 
 ---
 
-## 6. Known gaps / candidate work
+## 6. In flight / planned
+
+One line per plan doc. Update the status when work starts or ships.
+
+- `sortingFeaturePlan.md` (repo root, untracked): case-insensitive column sorting on the
+  Customers table. Most of the plumbing already exists (`paginatedList.js` accepts
+  `sortBy`/`sortValue`, `DataTable` drops Ant's `sorter` arg). **Status: Implemented in branch feat/customer-sorting (ENG-4, ENG-5, ENG-7).**
+- `customer360FeaturePlan.md` (repo root, untracked): Customer 360° Detail View & Statement of Account.
+  Dedicated `/customer/read/:id` profile, financial KPIs, tabbed history, and running balance ledger.
+  Tracked in Jira Epic [ENG-8](https://krunaldave88.atlassian.net/browse/ENG-8) (child tasks: ENG-9, ENG-10, ENG-11, ENG-12). **Status: Implemented in branch feat/customer-360-view.**
+
+---
+
+## 7. Known gaps / candidate work
 
 Not bugs to fix blindly — these are the honest weak points, and several are good
 portfolio material precisely *because* they're real.
@@ -143,7 +179,7 @@ portfolio material precisely *because* they're real.
 
 ---
 
-## 7. Working agreements
+## 8. Working agreements
 
 - **Ponytail mode is active** — laziest solution that actually works. Reuse before writing,
   stdlib before dependencies, delete before adding. Deliberate shortcuts get a `ponytail:` comment.
@@ -156,10 +192,14 @@ portfolio material precisely *because* they're real.
 
 ---
 
-## 8. Session log
+## 9. Session log
 
 Append one line per significant session. Keeps the "what changed since last time" cheap.
 
 - **2026-09-21** — Repo walkthrough. Fixed 4 breakages blocking startup, replaced html-pdf
   with Puppeteer, set up Node 20 via fnm + Docker Mongo. App runs end-to-end: login,
   CRUD, invoice/payment PDF download all verified. Created this file.
+- **2026-10-13**: Added refresh protocol (§0), "Built on top" table (§5), and "In flight"
+  section (§6). Recorded PR #1 (upsell removal) and the sorting plan.
+- **2026-11-14**: Branched `feat/customer-360-view`. Formulated PRD & technical plan for Customer 360 & Statement of Account (`customer360FeaturePlan.md`). Set up Atlassian CLI (`twg`) and created Jira Epic [ENG-8] and child workitems [ENG-9] through [ENG-12].
+- **2026-11-17**: Implemented Customer 360 feature end-to-end (ENG-9 → ENG-12, all In Review). Backend aggregation controller (`clientController/read.js`) with financial KPIs. Frontend profile view with KPI cards, contact dossier, invoice/payment history tabs, and Statement of Account ledger with print support. Customer name links and "Customer 360 Profile" dropdown menu added to Customers table. Diagnosed and filed bug ENG-13: unauthenticated deep links to /customer show 404 instead of redirecting to /login. Fixed in `AuthRouter.jsx` (catch-all now redirects to /login).

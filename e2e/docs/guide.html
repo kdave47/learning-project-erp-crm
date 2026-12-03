@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Playwright QA Framework Guide — IDURAR ERP/CRM</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #131a2e;
+      --surface-2: #1a233d;
+      --border: #263253;
+      --text: #e6ecff;
+      --muted: #9aa7cc;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --purple: #a78bfa;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #182347 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 32px 20px 64px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #172242 0%, #10172b 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 32px;
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 14px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      text-align: center;
+      min-width: 105px;
+    }
+
+    .stat-num {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-num.green { color: var(--green); }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #3a4c80;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--purple);
+      border: 1px solid var(--border);
+    }
+
+    .card p {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* Flow diagram */
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 20px;
+    }
+
+    .flow-step {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .flow-arrow { color: var(--accent); font-weight: 700; }
+
+    /* Verification checklist */
+    .progress-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 18px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.25s ease;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .step-card.done {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.05), var(--surface));
+    }
+
+    .step-check {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .step-body { flex: 1; min-width: 0; }
+
+    .step-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .step-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .cmd-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #080c18;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-top: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      color: #c7d7ff;
+      overflow-x: auto;
+    }
+
+    .copy-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .expected {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--green);
+    }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .status-ok {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #a5c4ff;
+      background: rgba(79, 140, 255, 0.1);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div>
+        <div class="badge">● All 11 Tests Passing Locally (Chrome)</div>
+        <h1>Playwright QA Automation Framework</h1>
+        <p class="subtitle">IDURAR ERP/CRM — Architecture Summary &amp; Interactive Verification Plan</p>
+      </div>
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-num green">11 / 11</div>
+          <div class="stat-label">Passing</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">6</div>
+          <div class="stat-label">Page Objects</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">1.65.2</div>
+          <div class="stat-label">Playwright</div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="arch">1. Kya Banaya Hai (Architecture)</button>
+      <button class="tab-btn" data-tab="verify">2. Kaise Verify Karein (Step-by-Step)</button>
+      <button class="tab-btn" data-tab="plan">3. Test Coverage (11 Cases)</button>
+    </nav>
+
+    <!-- TAB 1: ARCHITECTURE -->
+    <section id="arch" class="section active">
+      <div class="flow">
+        <div class="flow-step">1. auth.setup.ts (Login Once)</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">2. e2e/.auth/user.json</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">3. base.fixture.ts (Injects POM + API)</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">4. e2e/tests/*.spec.ts (UI + API Assert)</div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">QA Guardrails</span>
+            <span class="pill">.agent/rules/qa-architect.md</span>
+          </div>
+          <p>Strict rules: locators kabhi guess nahi karne (live <code>playwright-cli snapshot</code> se lene hain), local Chromium download nahi karna, aur Page Objects me zero <code>expect()</code>.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Single Login Setup</span>
+            <span class="pill">e2e/auth/auth.setup.ts</span>
+          </div>
+          <p>Sirf 1 baar <code>/login</code> karke JWT session <code>e2e/.auth/user.json</code> me save karta hai. Baaki saare tests bina dubara login kiye directly authenticated start hote hain.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Page Object Models</span>
+            <span class="pill">e2e/pages/*.page.ts</span>
+          </div>
+          <p>6 clean classes (Login, Navigation, Customer, Customer360, Invoice, Payment). Sirf user-facing locators (<code>getByRole</code>, <code>getByPlaceholder</code>) aur actions — zero XPath.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">API Verification Client</span>
+            <span class="pill">e2e/api/api.client.ts</span>
+          </div>
+          <p>Saved <code>user.json</code> se Bearer token padhke backend <code>:8888/api/*</code> pe direct GET/POST/DELETE karta hai — test data seeding, DB check aur cleanup ke liye.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Custom Fixtures</span>
+            <span class="pill">e2e/fixtures/base.fixture.ts</span>
+          </div>
+          <p><code>test.extend</code> se saare Page Objects aur <code>apiClient</code> automatically test functions me inject hote hain. Specs me kabhi <code>new PageObject()</code> nahi likhna padta.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Docker &amp; GitHub Actions</span>
+            <span class="pill">docker-compose.yml + CI</span>
+          </div>
+          <p>Local me system Google Chrome (<code>channel: 'chrome'</code>) + auto <code>webServer</code>. Docker/CI me <code>mcr.microsoft.com/playwright:v1.65.2-noble</code> with 2-way sharding.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VERIFY PLAN -->
+    <section id="verify" class="section">
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span>Verification Progress</span>
+          <span id="progressText">0 / 6 completed</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="step-card" data-step="1">
+        <input type="checkbox" class="step-check" />
+        <div class="step-body">
+          <div class="step-title">Step 1: MongoDB Container Start Karo</div>
+          <div class="step-desc">Backend ko database chahiye, isliye pehle Docker me MongoDB start karo aur check karo ki ports free hain.</div>
+          <div class="cmd-box">
+            <code>docker start idurar-mongo && lsof -i :3000 -i :8888</code>
+            <button class="copy-btn">Copy</button>
+          </div>
+          <div class="expected">✓ Expected: <code>idurar-mongo</code> start ho jaye.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-step="2">
+        <input type="checkbox" class="step-check" />
+        <div class="step-body">
+          <div class="step-title">Step 2: Full Test Suite Chalao (Headless Chrome)</div>
+          <div class="step-desc">Playwright khud backend (:8888) aur frontend (:3000) start karega, login karega, aur 11 tests run karega.</div>
+          <div class="cmd-box">
+            <code>npx playwright test --reporter=list</code>
+            <button class="copy-btn">Copy</button>
+          </div>
+          <div class="expected">✓ Expected: <code>11 passed</code> dikhna chahiye.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-step="3">
+        <input type="checkbox" class="step-check" />
+        <div class="step-body">
+          <div class="step-title">Step 3: Playwright UI Mode Me Aankhon Se Dekho</div>
+          <div class="step-desc">Interactive UI open hoga jahan tum har click, har API response, aur har screen snapshot dekh sakte ho.</div>
+          <div class="cmd-box">
+            <code>npx playwright test --ui</code>
+            <button class="copy-btn">Copy</button>
+          </div>
+          <div class="expected">✓ Expected: Kisi bhi test (e.g. <code>TC-C360-01</code>) pe Play dabake live flow &amp; network tab verify karo.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-step="4">
+        <input type="checkbox" class="step-check" />
+        <div class="step-body">
+          <div class="step-title">Step 4: HTML Execution Report Kholo</div>
+          <div class="step-desc">Last run ka detailed report browser me open karo.</div>
+          <div class="cmd-box">
+            <code>npx playwright show-report</code>
+            <button class="copy-btn">Copy</button>
+          </div>
+          <div class="expected">✓ Expected: Saare 11 tests green with zero flaky retries.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-step="5">
+        <input type="checkbox" class="step-check" />
+        <div class="step-body">
+          <div class="step-title">Step 5: Architecture Rules Audit Karo</div>
+          <div class="step-desc">Check karo ki Page Objects me koi <code>expect()</code> nahi hai aur <code>e2e/.auth/user.json</code> gitignored hai.</div>
+          <div class="cmd-box">
+            <code>grep -rn "expect(" e2e/pages/ ; git status -s</code>
+            <button class="copy-btn">Copy</button>
+          </div>
+          <div class="expected">✓ Expected: <code>grep</code> empty aaye aur <code>e2e/.auth/</code> <code>git status</code> me na dikhe.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-step="6">
+        <input type="checkbox" class="step-check" />
+        <div class="step-body">
+          <div class="step-title">Step 6: Docker Parity Check (Optional)</div>
+          <div class="step-desc">Host pe backend &amp; frontend chalake official Playwright container ke andar tests verify karo.</div>
+          <div class="cmd-box">
+            <code>docker compose run --rm playwright-tests</code>
+            <button class="copy-btn">Copy</button>
+          </div>
+          <div class="expected">✓ Expected: Container ke pre-installed Chromium me bhi 11/11 pass.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TEST PLAN -->
+    <section id="plan" class="section">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>TC ID</th>
+              <th>Module</th>
+              <th>Type</th>
+              <th>Scenario</th>
+              <th>API Verified</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>TC-AUTH-01</code></td>
+              <td>Authentication</td>
+              <td>Integration</td>
+              <td>Admin login once &amp; save <code>e2e/.auth/user.json</code></td>
+              <td><code>POST /api/login</code></td>
+              <td><span class="status-ok">Automated ✅</span></td>
+            </tr>
+            <tr>
+              <td><code>TC-AUTH-02</code></td>
+              <td>Authentication</td>
+              <td>Functional</td>
+              <td>Unauthenticated <code>/customer</code> redirects to <code>/login</code></td>
+              <td><code>Client Router</code></td>
+              <td><span class="status-ok">Automated ✅</span></td>
+            </tr>
+            <tr>
+              <td><code>TC-CUST-01</code></td>
+              <td>Customers</td>
+              <td>Integration</td>
+              <td>List loads &amp; filters by search query</td>
+              <td><code>GET /api/client/list</code></td>
+              <td><span class="status-ok">Automated ✅</span></td>
+            </tr>
+            <tr>
+              <td><code>TC-CUST-02</code></td>
+              <td>Customers</td>
+              <td>Integration</td>
+              <td>Create &amp; soft-delete customer via UI + API verify</td>
+              <td><code>POST/GET/DELETE /api/client/*</code></td>
+              <td><span class="status-ok">Automated ✅</span></td>
+            </tr>
+            <tr>
+              <td><code>TC-CUST-03</code></td>
+              <td>Customers</td>
+              <td>Integration</td>
+              <td>Sort table by Name &amp; verify API query params</td>
+              <td><code>GET /api/client/list?sortBy=name</code></td>
+              <td><span class="status-ok">Automated ✅</span></td>
+            </tr>
+            <tr>
+              <td><code>TC-C360-01</code></td>
+              <td>Customer 360°</td>
+              <td>Integration</td>
+              <td>Click customer name → <code>/customer/read/:id</code> KPIs</td>
+              <td><code>GET /api/client/read/:id</code></td>
+              <td><span class="status-ok">Automated ✅</span></td>
+            </tr>
+            <tr>
+              <td><code>TC-C360-02</code></td>
+              <td>Customer 360°</td>
+              <td>Integration</td>
+              <td>Switch Invoices, Payments &amp; Statement Of Account tabs</td>
+              <td><code>GET /api/client/read/:id</code></td>
+              <td><span class="status-ok">Automated ✅</span></td>
+            </tr>
+            <tr>
+              <td><code>TC-INV-01</code></td>
+              <td>Invoices</td>
+              <td>Integration</td>
+              <td>Invoice list loads &amp; opens create form</td>
+              <td><code>GET /api/invoice/list</code></td>
+              <td><span class="status-ok">Automated ✅</span></td>
+            </tr>
+            <tr>
+              <td><code>TC-INV-02</code></td>
+              <td>Invoices</td>
+              <td>Integration</td>
+              <td>Open <code>/invoice/read/:id</code> &amp; verify line items</td>
+              <td><code>POST/GET/DELETE /api/invoice/*</code></td>
+              <td><span class="status-ok">Automated ✅</span></td>
+            </tr>
+            <tr>
+              <td><code>TC-PAY-01</code></td>
+              <td>Payments</td>
+              <td>Integration</td>
+              <td>Payments list loads &amp; verifies backend response</td>
+              <td><code>GET /api/payment/list</code></td>
+              <td><span class="status-ok">Automated ✅</span></td>
+            </tr>
+            <tr>
+              <td><code>TC-NAV-01</code></td>
+              <td>Navigation</td>
+              <td>Integration</td>
+              <td>Sidebar navigation to Settings &amp; About</td>
+              <td><code>GET /api/setting/listAll</code></td>
+              <td><span class="status-ok">Automated ✅</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Tabs
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const sections = document.querySelectorAll('.section');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        sections.forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Copy buttons
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const code = btn.previousElementSibling.textContent;
+        await navigator.clipboard.writeText(code);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 1200);
+      });
+    });
+
+    // Checklist persistence
+    const STORAGE_KEY = 'idurar_qa_verify_steps';
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    const cards = document.querySelectorAll('.step-card');
+
+    function updateProgress() {
+      const total = cards.length;
+      let done = 0;
+      cards.forEach(card => {
+        const cb = card.querySelector('.step-check');
+        if (cb.checked) {
+          done++;
+          card.classList.add('done');
+        } else {
+          card.classList.remove('done');
+        }
+      });
+      document.getElementById('progressText').textContent = `${done} / ${total} completed`;
+      document.getElementById('progressFill').style.width = `${(done / total) * 100}%`;
+    }
+
+    cards.forEach(card => {
+      const step = card.dataset.step;
+      const cb = card.querySelector('.step-check');
+      cb.checked = !!saved[step];
+      cb.addEventListener('change', () => {
+        saved[step] = cb.checked;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        updateProgress();
+      });
+    });
+    updateProgress();
+  </script>
+</body>
+</html>

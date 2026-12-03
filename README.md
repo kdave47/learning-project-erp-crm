@@ -73,6 +73,28 @@ IDURAR is Open "Fair-Code" Source ERP / CRM (Invoice / Inventory / Accounting / 
 
 9.[Run the Frontend Server](INSTALLATION-INSTRUCTIONS.md#Step-9-Run-the-Frontend-Server)
 
+## E2E & Integration Testing (Playwright)
+
+The `e2e/` directory contains a Playwright TypeScript integration and E2E test suite using Page Object Models, custom fixtures, and `storageState` authentication.
+
+### Run Locally (using system Google Chrome)
+
+Ensure MongoDB is running (`docker start idurar-mongo`), then run from the repository root:
+
+```bash
+npx playwright test
+```
+
+Playwright automatically starts the backend (`:8888`) and frontend (`:3000`) dev servers if they are not already running.
+
+### Run via Docker
+
+With the app running on the host (`:3000` and `:8888`), execute tests inside the official Playwright container:
+
+```bash
+docker compose run --rm playwright-tests
+```
+
 ## Contributing
 
 1.[How to contribute](https://github.com/idurar/idurar-erp-crm/blob/master/CONTRIBUTING.md#how-to-contribute)
